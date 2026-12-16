@@ -304,6 +304,67 @@
     if (formSuccess) formSuccess.classList.add('active');
   }
 
+  function initNewsletterForm() {
+    const newsletterForm = $('#newsletter-form');
+    const newsletterSuccess = $('#newsletter-success');
+    const phoneInput = $('#newsletter-phone');
+    if (!newsletterForm || !phoneInput) return;
+
+    const phoneGroup = phoneInput.closest('div');
+    const submitBtn = $('.newsletter-submit-btn', newsletterForm);
+
+    phoneInput.addEventListener('input', () => {
+      if (phoneGroup) phoneGroup.classList.remove('has-error');
+    });
+
+    newsletterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (phoneGroup) phoneGroup.classList.remove('has-error');
+
+      const phoneClean = phoneInput.value.replace(/[\s\-\(\)]/g, '');
+      const phoneRegex = /^(\+?40|0)[0-9]{9}$/;
+      if (!phoneClean || !phoneRegex.test(phoneClean)) {
+        if (phoneGroup) phoneGroup.classList.add('has-error');
+        phoneInput.focus();
+        return;
+      }
+
+      const formData = new FormData(newsletterForm);
+      const originalText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.textContent = 'Se trimite...';
+        submitBtn.disabled = true;
+      }
+
+      fetch(CONFIG.FORM_ENDPOINT, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Accept: 'application/json',
+        },
+      })
+        .then((response) => {
+          if (response.ok) {
+            newsletterForm.style.display = 'none';
+            if (newsletterSuccess) newsletterSuccess.classList.add('active');
+            trackEvent('newsletter_signup', {
+              nivel: formData.get('nivel') || 'nespecificat',
+            });
+          } else {
+            throw new Error('Newsletter submission failed');
+          }
+        })
+        .catch(() => {
+          if (submitBtn) {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+          }
+          alert('A apărut o eroare la trimitere. Te rugăm să încerci din nou.');
+        });
+    });
+  }
+
   
   function initScrollReveal() {
     if (!revealElements.length) return;
@@ -403,6 +464,7 @@
     initSmoothScroll();
     initFAQ();
     initForm();
+    initNewsletterForm();
     initScrollReveal();
     initActiveNav();
     initScrollTracking();
