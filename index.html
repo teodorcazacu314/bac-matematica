@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 
   <script type="application/ld+json">
   {
@@ -111,10 +111,11 @@
             <div class="hero-tech-card">
               <span class="badge-neon">DE LA 99 LEI / LUNĂ</span>
               <div class="hero-photo-wrap">
-                <img src="./assets/images/poza-teodor.png"
+                <img src="./poza-teodor.png"
                      alt="Teodor-Emilian Cazacu — Mate cu Teodor"
                      width="320"
-                     height="360">
+                     height="360"
+                     onerror="this.onerror=null; this.src='./assets/images/poza-teodor.png';">
               </div>
               <div class="hero-photo-caption">
                 <strong>Teodor-Emilian Cazacu</strong>
@@ -299,12 +300,13 @@
 
         <div class="about-content">
           <div class="about-image reveal">
-            <img src="./assets/images/poza-teodor-2.png"
+            <img src="./poza-teodor-2.png"
                  alt="Teodor-Emilian Cazacu — Mate cu Teodor"
                  width="240"
                  height="290"
                  loading="lazy"
-                 class="about-photo">
+                 class="about-photo"
+                 onerror="this.onerror=null; this.src='./assets/images/poza-teodor-2.png';">
           </div>
 
           <div class="about-text reveal">
@@ -542,7 +544,7 @@
     <a href="#ce-primesti" class="btn btn-primary">Vezi grupele EN &amp; Bac (de la 99 lei/lună)</a>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 
 </body>
 </html>
