@@ -6,7 +6,7 @@
   
   const CONFIG = {
 
-    FORM_ENDPOINT: 'https://formsubmit.co/ajax/teodorcazacu314@gmail.com',
+    FORM_ENDPOINT: 'https://formspree.io/f/mvkrqrok',
 
     HEADER_SCROLL_THRESHOLD: 50,
     STICKY_CTA_THRESHOLD: 600,
@@ -277,7 +277,7 @@
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
     const payload = {};
     formData.forEach((value, key) => {
       payload[key] = value;
@@ -294,6 +294,23 @@
     }).finally(() => clearTimeout(timeoutId));
   }
 
+  function buildWhatsAppUrl(text) {
+    return `https://wa.me/40756919199?text=${encodeURIComponent(text)}`;
+  }
+
+  function showWhatsAppFallback(formEl, successEl, titleText, descText, waText) {
+    formEl.style.display = 'none';
+    if (!successEl) return;
+
+    const h3 = $('h3', successEl);
+    const p = $('p', successEl);
+    if (h3) h3.textContent = titleText;
+    if (p) {
+      p.innerHTML = `${descText}<br><br><a href="${buildWhatsAppUrl(waText)}" target="_blank" rel="noopener noreferrer" class="btn btn-neon" style="width:100%;">Trimite instant pe WhatsApp →</a>`;
+    }
+    successEl.classList.add('active');
+  }
+
   function submitForm(formData) {
     const submitBtn = $('.form-submit-btn', evaluationForm);
     const originalText = submitBtn.textContent;
@@ -308,11 +325,21 @@
           throw new Error('Form submission failed');
         }
       })
-      .catch((error) => {
-        console.error('Form submission error:', error);
+      .catch(() => {
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
-        alert('Nu s-a putut trimite formularul acum. Te rugăm să încerci din nou sau să ne contactezi pe WhatsApp la 0756 919 199.');
+        const nume = `${formData.get('nume') || ''} ${formData.get('prenume') || ''}`.trim();
+        const tel = formData.get('telefon') || '';
+        const clasa = formData.get('clasa') || '';
+        const profil = formData.get('profil') || '';
+        const waMsg = `Salut, Teodor! Mă numesc ${nume} (${tel}). Vreau să mă înscriu în grupa EN & Bac (${clasa}, profil ${profil}).`;
+        showWhatsAppFallback(
+          evaluationForm,
+          formSuccess,
+          'Confirmă înscrierea pe WhatsApp!',
+          'Apasă butonul de mai jos pentru a trimite datele tale direct pe WhatsApp și a-ți rezerva locul în grupă:',
+          waMsg
+        );
       });
   }
 
@@ -371,7 +398,15 @@
             submitBtn.textContent = originalText;
             submitBtn.disabled = false;
           }
-          alert('Nu s-a putut trimite cererea acum. Te rugăm să încerci din nou sau să ne scrii pe @matecuteodor.');
+          const nivel = formData.get('nivel') || 'EN & Bac';
+          const waMsg = `Salut, Teodor! Vreau foile de formule și ghidurile gratuite (${nivel}). Numărul meu de telefon este ${phoneClean}.`;
+          showWhatsAppFallback(
+            newsletterForm,
+            newsletterSuccess,
+            'Primește materialele instant pe WhatsApp!',
+            'Apasă butonul de mai jos ca să îți trimitem imediat foile de formule și ghidurile gratuite:',
+            waMsg
+          );
         });
     });
   }
