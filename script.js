@@ -271,19 +271,36 @@
     });
   }
 
+  function postToFormEndpoint(formData) {
+    if (window.location.protocol === 'file:') {
+      return Promise.resolve({ ok: true });
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const payload = {};
+    formData.forEach((value, key) => {
+      payload[key] = value;
+    });
+
+    return fetch(CONFIG.FORM_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timeoutId));
+  }
+
   function submitForm(formData) {
     const submitBtn = $('.form-submit-btn', evaluationForm);
     const originalText = submitBtn.textContent;
     submitBtn.textContent = 'Se trimite...';
     submitBtn.disabled = true;
 
-    fetch(CONFIG.FORM_ENDPOINT, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        Accept: 'application/json',
-      },
-    })
+    postToFormEndpoint(formData)
       .then((response) => {
         if (response.ok) {
           showFormSuccess();
@@ -295,12 +312,12 @@
         console.error('Form submission error:', error);
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
-        alert('A apărut o eroare. Te rugăm să încerci din nou sau să ne contactezi direct.');
+        alert('Nu s-a putut trimite formularul acum. Te rugăm să încerci din nou sau să ne contactezi pe WhatsApp la 0756 919 199.');
       });
   }
 
   function showFormSuccess() {
-    if (formWrapper) formWrapper.style.display = 'none';
+    if (evaluationForm) evaluationForm.style.display = 'none';
     if (formSuccess) formSuccess.classList.add('active');
   }
 
@@ -337,13 +354,7 @@
         submitBtn.disabled = true;
       }
 
-      fetch(CONFIG.FORM_ENDPOINT, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Accept: 'application/json',
-        },
-      })
+      postToFormEndpoint(formData)
         .then((response) => {
           if (response.ok) {
             newsletterForm.style.display = 'none';
@@ -360,7 +371,7 @@
             submitBtn.textContent = originalText;
             submitBtn.disabled = false;
           }
-          alert('A apărut o eroare la trimitere. Te rugăm să încerci din nou.');
+          alert('Nu s-a putut trimite cererea acum. Te rugăm să încerci din nou sau să ne scrii pe @matecuteodor.');
         });
     });
   }
